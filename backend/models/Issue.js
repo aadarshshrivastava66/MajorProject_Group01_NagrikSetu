@@ -12,8 +12,9 @@ const issueSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    enum: ["Roads", "Water", "Electricity", "Sanitation", "Parks", "Safety", "Infrastructure", "Other"],
+    enum: ["Roads", "Water", "Electricity", "Sanitation", "Parks", "Safety", "Infrastructure"],
     required: true,
+    default: "Roads",
   },
   photo: {
     fileId: {

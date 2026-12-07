@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import backendApi from "../api/backendApi";
 import { useAuth } from "../context/AuthContext";
 
-const CATEGORIES = ["All", "Roads", "Water", "Electricity", "Sanitation", "Parks", "Safety", "Infrastructure", "Other"];
+const CATEGORIES = ["All", "Roads", "Water", "Electricity", "Sanitation", "Parks", "Safety", "Infrastructure"];
 const STATUSES = ["All", "Submitted", "Acknowledged", "Assigned", "In Progress", "Resolved", "Closed"];
 
 const STATUS_COLORS = {
@@ -23,7 +23,6 @@ const CATEGORY_ICONS = {
   Parks: "🌳",
   Safety: "🚨",
   Infrastructure: "🏗️",
-  Other: "📋",
 };
 
 function BrowseIssuesPage() {

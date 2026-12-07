@@ -35,9 +35,9 @@ const HOW_IT_WORKS = [
 ];
 
 const STATS = [
-  { value: "1200+", label: "Issues reported" },
+  { value: "20+", label: "Issues reported" },
   { value: "89%", label: "Resolution rate" },
-  { value: "48+", label: "Cities onboard" },
+  { value: "10+", label: "Cities onboard" },
   { value: "4.2 days", label: "Avg. to resolve" },
 ];
 

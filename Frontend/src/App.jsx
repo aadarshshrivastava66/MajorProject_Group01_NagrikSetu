@@ -21,7 +21,8 @@ import EmployeeRegisterPage from "./pages/EmployeeRegisterPage";
 import AdminRoute from "./components/AdminRoute";
 import AdminIssuePage from "./pages/AdminIssuePage";
 import FieldWorkerDashboardPage from "./pages/FieldWorkerDashboardPage";
-
+import AdminEmployeesPage from "./pages/AdminEmployeesPage";
+import FeedbackPage from "./pages/FeedbackPage";
 
 const PlaceholderPage = ({ title }) => (
   <div className="min-h-[50vh] flex flex-col items-center justify-center text-center px-6">
@@ -48,6 +49,11 @@ function App() {
             <ReportIssuePage/>
             </ProtectedRoute>
           }/>
+          <Route path="/fieldworker/dashboard" element={
+            <ProtectedRoute>
+            <FieldWorkerDashboardPage/>
+            </ProtectedRoute>
+          }/>
           <Route path="/dashboard" element={
             <ProtectedRoute>
            < UserDashboardPage/>
@@ -57,6 +63,10 @@ function App() {
             
             <GovDashboardPage />
           } />
+          <Route path="/feedback" element={
+            <ProtectedRoute>
+            <FeedbackPage/>
+            </ProtectedRoute>}/>
           <Route path="/gov/issue" element={<AdminIssuePage/>}/>
           <Route path="/map" element={<LiveMapPage/>} />
           <Route path="/about" element={<AboutPage/>}/>
@@ -64,7 +74,12 @@ function App() {
             <AdminRoute>
             <EmployeeRegisterPage/>
             </AdminRoute>}/>
-          
+
+          {/* NEW: Admin — manage employees */}
+          <Route path="/admin/employees" element={
+            <AdminRoute>
+            <AdminEmployeesPage/>
+            </AdminRoute>}/>
 
           <Route path="/fieldworker/dashboard" element={<ProtectedRoute><FieldWorkerDashboardPage /></ProtectedRoute>} />
             <Route path="*" element={<NotFound/>}/>

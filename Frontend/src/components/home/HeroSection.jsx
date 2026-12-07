@@ -13,7 +13,7 @@ const issues = [
 
 const HeroSection = () => (
   <section className="relative bg-white pt-20 overflow-hidden">
-    {/* Background radial glow */}
+    
     <div className="absolute inset-0 pointer-events-none"
       style={{ background: "radial-gradient(ellipse 70% 50% at 60% 0%, #dce9ff 0%, transparent 70%)" }} />
 
@@ -43,7 +43,7 @@ const HeroSection = () => (
             Report an issue
           </Link>
           <Link to="/issues" className="text-base font-semibold text-[#0f1923] border border-gray-200 hover:bg-gray-50 px-7 py-3.5 rounded-xl transition-all">
-            View open issues
+            View issues
           </Link>
         </div>
 

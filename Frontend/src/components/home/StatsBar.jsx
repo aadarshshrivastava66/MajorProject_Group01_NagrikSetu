@@ -1,7 +1,7 @@
 const stats = [
-  { num: "1200+", label: "Issues reported" },
+  { num: "20+", label: "Issues reported" },
   { num: "89%", label: "Resolution rate" },
-  { num: "48+", label: "Cities onboard" },
+  { num: "10+", label: "Cities onboard" },
   { num: "4.2 days", label: "Avg. to resolve" },
 ];
 

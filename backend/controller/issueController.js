@@ -2,13 +2,58 @@ const Issue = require("../models/Issue");
 const User = require("../models/User");
 
 const getUserId = (req) => req.user.userId || req.user.id || req.user._id;
-// POST /api/issues — Create new issue
+
+const categories = [
+  "Roads",
+  "Water",
+  "Electricity",
+  "Sanitation",
+  "Parks",
+  "Safety",
+  "Infrastructure"
+];
+
 module.exports.createIssue = async (req, res) => {
-  const { title, description, category, photoFileId, photoFilename, latitude, longitude, address, city, ward } = req.body;
+  const {
+    title,
+    description,
+    photoFileId,
+    photoFilename,
+    latitude,
+    longitude,
+    address,
+    city,
+    ward
+  } = req.body;
 
   try {
-    if (!title || !description || !category || !photoFileId) {
-      return res.status(400).json({ message: "Please fill all required fields" });
+    if (!title || !description || !photoFileId) {
+      return res.status(400).json({
+        message: "Please fill all required fields"
+      });
+    }
+
+    const text = description.toLowerCase();
+
+    let category = "Infrastructure";
+
+    if (/road|pothole|street|footpath|highway|pavement/.test(text)) {
+      category = "Roads";
+    }
+    else if (/water|leakage|pipeline|drainage|tap|supply/.test(text)) {
+      category = "Water";
+    }
+    else if (/electricity|electric|power|light|transformer|wire|streetlight/.test(text)) {
+      category = "Electricity";
+    }
+    else if (/garbage|waste|dustbin|sewage|cleaning|sanitation/.test(text)) {
+      category = "Sanitation";
+    }
+    else if (/park|garden|tree|grass|playground/.test(text)) {
+      category = "Parks";
+    }
+    else if (/safety|crime|theft|accident|violence|threat/.test(text)) {
+      category = "Safety";
     }
 
     const newIssue = new Issue({
@@ -31,17 +76,157 @@ module.exports.createIssue = async (req, res) => {
 
     await newIssue.save();
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Issue reported successfully",
+      category,
       issue: newIssue,
     });
+
   } catch (err) {
     console.log("Create issue error:", err);
-    res.status(500).json({ message: `Server error: ${err.message}` });
+
+    return res.status(500).json({
+      message: `Server error: ${err.message}`
+    });
   }
 };
 
-// GET /api/issues — Get all issues (with filters)
+
+module.exports.createnewIssue = async (req, res) => {
+
+  const {
+    title,
+    description,
+    photoFileId,
+    photoFilename,
+    latitude,
+    longitude,
+    address,
+    city,
+    ward
+  } = req.body;
+
+  try {
+
+    
+    if (!title || !description || !photoFileId) {
+      return res.status(400).json({
+        message: "Please fill all required fields"
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(photoFileId)) {
+      return res.status(400).json({
+        message: "Invalid image file ID"
+      });
+    }
+
+    
+    const imageBuffer = await getImageFromGridFS(photoFileId);
+
+    if (!imageBuffer.length) {
+      return res.status(400).json({
+        message: "Image not found"
+      });
+    }
+
+    
+    const prediction = await predictImageCategory(
+      imageBuffer,
+      photoFilename
+    );
+
+    const predictedCategory = prediction.predicted_category;
+    const confidence = prediction.confidence;
+
+    
+    const allowedCategories = [
+      "Roads",
+      "Water",
+      "Electricity",
+      "Sanitation",
+      "Parks",
+      "Safety",
+      "Infrastructure",
+      "Other"
+    ];
+
+    if (!allowedCategories.includes(predictedCategory)) {
+      return res.status(502).json({
+        message: "ML model returned an invalid category"
+      });
+    }
+
+    
+    const MIN_CONFIDENCE = 70;
+
+    const isConfident = confidence >= MIN_CONFIDENCE;
+
+   
+    const newIssue = new Issue({
+
+      title,
+      description,
+
+      
+      category: predictedCategory,
+
+      photo: {
+        fileId: photoFileId,
+        filename: photoFilename
+      },
+
+      location: {
+        latitude,
+        longitude,
+        address
+      },
+
+      city,
+      ward,
+
+      reportedBy: req.user.userId,
+
+      status: isConfident ? "pending" : "review",
+
+      predictedCategory,
+      predictionConfidence: confidence,
+
+      categoryVerified: isConfident
+    });
+
+   
+    await newIssue.save();
+
+    return res.status(201).json({
+
+      message: isConfident
+        ? "Issue reported successfully"
+        : "Issue submitted successfully and sent for manual category verification",
+
+      issue: newIssue,
+
+      prediction: {
+        category: predictedCategory,
+        confidence,
+        requiresReview: !isConfident
+      }
+
+    });
+
+  } catch (err) {
+
+    console.error("Create issue error:", err);
+
+    return res.status(500).json({
+      message: "Unable to submit issue",
+      error: err.message
+    });
+
+  }
+};
+
+
 module.exports.getAllIssues = async (req, res) => {
   try {
     const { category, status, city, ward } = req.query;
@@ -64,7 +249,7 @@ module.exports.getAllIssues = async (req, res) => {
   }
 };
 
-// GET /api/issues/:id — Get single issue
+
 module.exports.getIssueById = async (req, res) => {
   try {
     const issue = await Issue.findById(req.params.id)
@@ -83,7 +268,7 @@ module.exports.getIssueById = async (req, res) => {
   }
 };
 
-// POST /api/issues/:id/upvote — Upvote an issue
+
 module.exports.upvoteIssue = async (req, res) => {
   try {
     const issue = await Issue.findById(req.params.id);
@@ -110,7 +295,7 @@ module.exports.upvoteIssue = async (req, res) => {
   }
 };
 
-// POST /api/issues/:id/comment — Add comment
+
 module.exports.addComment = async (req, res) => {
   try {
     const { text } = req.body;
@@ -147,7 +332,7 @@ module.exports.addComment = async (req, res) => {
   }
 };
 
-// GET /api/issues/user/my-issues — Get user's issues (protected)
+
 module.exports.getMyIssues = async (req, res) => {
   try {
     const issues = await Issue.find({ reportedBy: req.user.userId })
@@ -161,7 +346,7 @@ module.exports.getMyIssues = async (req, res) => {
 };
 
 
-// GET /api/issues/gov/all — Get issues scoped to gov's department & city (Admin sees all)
+
 module.exports.getGovIssues = async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.userId);
@@ -184,14 +369,14 @@ module.exports.getGovIssues = async (req, res) => {
       filter.city = currentUser.city;
     }
 
-    // Admin can optionally filter via query params
+    
     if (currentUser.role === "admin") {
       const { category, city, status } = req.query;
       if (category && category !== "All") filter.category = category;
       if (city && city !== "All") filter.city = city;
       if (status && status !== "All") filter.status = status;
     } else {
-      // Gov can still filter by status within their scope
+      
       const { status } = req.query;
       if (status && status !== "All") filter.status = status;
     }
@@ -210,7 +395,7 @@ module.exports.getGovIssues = async (req, res) => {
   }
 };
 
-// PATCH /api/issues/:id/status — Update issue status (scoped for gov, unrestricted for admin)
+
 module.exports.updateIssueStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -227,7 +412,7 @@ module.exports.updateIssueStatus = async (req, res) => {
 
     const currentUser = await User.findById(req.user.userId);
 
-    // Gov can only update issues matching their department + city
+    
     if (currentUser.role === "gov") {
       if (issue.category !== currentUser.department || issue.city !== currentUser.city) {
         return res.status(403).json({
@@ -235,7 +420,7 @@ module.exports.updateIssueStatus = async (req, res) => {
         });
       }
     }
-    // Admin — no restriction
+    
 
     issue.status = status;
     await issue.save();
@@ -247,7 +432,7 @@ module.exports.updateIssueStatus = async (req, res) => {
   }
 };
 
-// GET /api/issues/gov/stats — Dashboard stats (scoped for gov, global for admin)
+
 module.exports.getGovStats = async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.userId);
@@ -274,9 +459,6 @@ module.exports.getGovStats = async (req, res) => {
 };
 
 
-
-
-//new
 module.exports.getFieldWorkers = async (req, res) => {
   try {
     const userId = getUserId(req);
@@ -288,12 +470,12 @@ module.exports.getFieldWorkers = async (req, res) => {
 
     let filter = { role: "fieldworker", isActive: true };
 
-    // Gov only sees field workers in their own department + city
+    
     if (currentUser.role === "gov") {
       filter.department = currentUser.department;
       filter.city = currentUser.city;
     }
-    // Admin sees all field workers (optionally filter by query)
+    
     if (currentUser.role === "admin") {
       const { department, city } = req.query;
       if (department) filter.department = department;
@@ -310,7 +492,7 @@ module.exports.getFieldWorkers = async (req, res) => {
 };
 
 
-// PATCH /api/issues/:id/assign — Gov/Admin assigns issue to a field worker
+
 module.exports.assignIssue = async (req, res) => {
   try {
     const { fieldWorkerId } = req.body;
@@ -332,7 +514,7 @@ module.exports.assignIssue = async (req, res) => {
     const userId = getUserId(req);
     const currentUser = await User.findById(userId);
 
-    // Gov can only assign issues in their own scope
+    
     if (currentUser.role === "gov") {
       const deptMatch = issue.category.toLowerCase() === (currentUser.department || "").toLowerCase();
       const cityMatch = issue.city.toLowerCase() === (currentUser.city || "").toLowerCase();
@@ -358,7 +540,7 @@ module.exports.assignIssue = async (req, res) => {
 };
 
 
-// GET /api/issues/fieldworker/my-tasks — Field worker sees their assigned issues
+
 module.exports.getMyTasks = async (req, res) => {
   try {
     const userId = getUserId(req);
@@ -376,7 +558,6 @@ module.exports.getMyTasks = async (req, res) => {
 };
 
 
-// PATCH /api/issues/:id/resolve — Field worker uploads resolution photo and marks resolved
 module.exports.resolveIssue = async (req, res) => {
   try {
     const { resolutionFileId, resolutionFilename } = req.body;
@@ -392,7 +573,7 @@ module.exports.resolveIssue = async (req, res) => {
 
     const userId = getUserId(req);
 
-    // Only the assigned field worker can resolve it
+   
     if (!issue.assignedTo || issue.assignedTo.toString() !== userId.toString()) {
       return res.status(403).json({ message: "This issue is not assigned to you" });
     }

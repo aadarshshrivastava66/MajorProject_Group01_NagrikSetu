@@ -20,7 +20,6 @@ function ReportIssuePage() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    category: "",
     photoFileId: null,
     photoFilename: null,
     latitude: null,
@@ -36,7 +35,6 @@ function ReportIssuePage() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // ✅ Fill city & ward from user when user loads
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
@@ -47,12 +45,12 @@ function ReportIssuePage() {
     }
   }, [user]);
 
-  // Handle photo upload
+  
   const handlePhotoChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // ✅ Set onload BEFORE readAsDataURL
+    // Set onload BEFORE readAsDataURL
     const reader = new FileReader();
     reader.onload = (event) => {
       setPhotoPreview(event.target.result);
@@ -130,10 +128,6 @@ function ReportIssuePage() {
       setError("Please enter issue description");
       return;
     }
-    if (!formData.category) {
-      setError("Please select a category");
-      return;
-    }
     if (!formData.photoFileId) {
       setError("Please upload a photo");
       return;
@@ -157,7 +151,6 @@ function ReportIssuePage() {
       const { data } = await backendApi.post("/issues", {
         title: formData.title,
         description: formData.description,
-        category: formData.category,
         photoFileId: formData.photoFileId,
         photoFilename: formData.photoFilename,
         latitude: formData.latitude,
@@ -280,24 +273,6 @@ function ReportIssuePage() {
               <p className="text-xs text-gray-400 mt-1 text-right">
                 {formData.description.length}/500
               </p>
-            </div>
-
-            {/* Category */}
-            <div>
-              <label className="block text-sm font-semibold text-[#0f1923] mb-2">
-                Category *
-              </label>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-                className="w-full px-4 py-3 text-sm rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#1a56db]/20 focus:border-[#1a56db]"
-              >
-                <option value="">Select a category</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
             </div>
 
             {/* Photo Upload */}
@@ -453,7 +428,6 @@ function ReportIssuePage() {
                 !formData.longitude ||
                 !formData.title.trim() ||
                 !formData.description.trim() ||
-                !formData.category ||
                 !formData.city.trim() ||
                 !formData.ward.trim()
               }

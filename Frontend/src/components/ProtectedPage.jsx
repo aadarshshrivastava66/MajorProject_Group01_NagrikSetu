@@ -14,7 +14,7 @@ function ProtectedRoute({ children }) {
         if (!user && !hasShownAlert.current) {
             hasShownAlert.current = true;
             alert("Please Login First");
-            navigate("/", { replace: true });
+            navigate("/login", { replace: true });
         }
     }, [user, loading, navigate]);
 

@@ -86,7 +86,8 @@ function GovDashboardPage() {
         </div>
 
         {/* Cards */}
-        <div className={`grid grid-cols-1 ${isAdmin ? "md:grid-cols-2" : "md:grid-cols-1 max-w-md mx-auto"} gap-6`}>
+        {/* CHANGED: md:grid-cols-2 → md:grid-cols-3 for admin */}
+        <div className={`grid grid-cols-1 ${isAdmin ? "md:grid-cols-3" : "md:grid-cols-1 max-w-md mx-auto"} gap-6`}>
 
           {/* Card 1 — View Issues (visible to both gov and admin) */}
           <Link
@@ -138,6 +139,36 @@ function GovDashboardPage() {
               </p>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1a56db]">
                 Register employee
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:translate-x-1 transition-transform">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </span>
+            </Link>
+          )}
+
+          {/* NEW: Card 3 — Manage Employees (admin only) */}
+          {isAdmin && (
+            <Link
+              to="/admin/employees"
+              className="group bg-white rounded-2xl border border-gray-200 p-8 hover:shadow-lg hover:border-[#1a56db] hover:-translate-y-0.5 transition-all"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center mb-5 group-hover:bg-[#1a56db] transition-all">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:stroke-white transition-all">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <h3 className="text-lg font-bold text-[#0f1923] mb-2">
+                Manage Employees
+              </h3>
+              <p className="text-sm text-gray-500 leading-relaxed mb-4">
+                View all officers and field workers, and remove accounts when needed.
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1a56db]">
+                View employees
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:translate-x-1 transition-transform">
                   <line x1="5" y1="12" x2="19" y2="12"/>
                   <polyline points="12 5 19 12 12 19"/>

@@ -34,6 +34,13 @@ app.use('/api/issues',issueRoute);
 const fileRoute=require('./router/fileRoutes')
 app.use('/api/files',fileRoute);
 
+const adminRoutes = require("./router/adminRoutes");
+
+app.use("/api/admin", adminRoutes);
+
+const feedbackRoutes = require("./router/feedbackRoutes");
+
+app.use("/api/feedback", feedbackRoutes);
 
 app.listen(5000,()=>{
     console.log("app in on Port 5000");

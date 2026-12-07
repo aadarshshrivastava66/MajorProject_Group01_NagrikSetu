@@ -12,6 +12,9 @@ const Navbar = () => {
     navigate("/");
   };
 
+  const isStaff = user?.role === "gov" || user?.role === "admin";
+  const showFeedback = !user || user.role === "citizen"; // NEW
+
   return (
     <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -25,7 +28,7 @@ const Navbar = () => {
             </svg>
           </div>
           <span className="font-bold text-lg text-[#0f1923]" style={{ fontFamily: "Sora, sans-serif" }}>
-            Nagrik<span className="text-[#1a56db]">Setu</span>
+            Nagik<span className="text-[#1a56db]">Setu</span>
           </span>
         </Link>
 
@@ -46,16 +49,20 @@ const Navbar = () => {
           <Link to="/issues" className="text-sm font-medium text-gray-600 hover:text-[#0f1923] hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-all">
             Issues
           </Link>
-          {user&&user.role==='citizen' &&
-            <Link to="/dashboard" className="text-sm font-medium text-gray-600 hover:text-[#0f1923] hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-all">
-            Dashboard
-          </Link>
-          }
-          {user&& (user.role==='admin' ||user.role==='gov') &&
+
+
+          {/* NEW: Feedback link */}
+          {showFeedback && (
+            <Link to="/feedback" className="text-sm font-medium text-gray-600 hover:text-[#0f1923] hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-all">
+              Feedback
+            </Link>
+          )}
+
+          {isStaff && (
             <Link to="/gov/dashboard" className="text-sm font-medium text-gray-600 hover:text-[#0f1923] hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-all">
-           Admin Dashboard
-          </Link>
-          }
+              Admin Dashboard
+            </Link>
+          )}
         </div>
 
         {/* Desktop CTA */}
@@ -108,15 +115,22 @@ const Navbar = () => {
           <Link to="/" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
             Home
           </Link>
-          <a href="/features" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
+          <Link to="/issues" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
+            Issues
+          </Link>
+          <Link to="/features" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
             Features
-          </a>
-          <a href="/categories" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
-            Categories
-          </a>
+          </Link>
           <Link to="/about" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
             About
           </Link>
+
+          {/* NEW: Feedback link (mobile) */}
+          {showFeedback && (
+            <Link to="/feedback" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-gray-600 hover:bg-gray-50 px-3 py-2.5 rounded-lg transition-all">
+              Feedback
+            </Link>
+          )}
 
           <hr className="my-2 border-gray-100" />
 
