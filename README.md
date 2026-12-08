@@ -111,7 +111,7 @@ npm install
 Start the server:
 
 ```bash
-npm run dev
+node index.js
 ```
 
 3. Frontend setup
